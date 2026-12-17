@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Data structures interview prep: notes, code, practice problems, cheat sheet and an 8-week study plan.">
+<style>body{margin:0}</style>
+<title>DSA prep notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: blog index of posts in study order; each post opens as a single reading column */
+:root{--bg:#f7f9fc;--fg:#17213a;--muted:#5b6780;--line:#dbe2ee;--accent:#2451c7;--code:#ebf0fa;
+--d:"Space Grotesk",system-ui,sans-serif;--b:Inter,system-ui,sans-serif;--m:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1420;--fg:#e5eaf5;--muted:#98a4be;--line:#29334a;--accent:#7da2ff;--code:#19223a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1420;--fg:#e5eaf5;--muted:#98a4be;--line:#29334a;--accent:#7da2ff;--code:#19223a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.7 var(--b);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:720px;margin:auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:2px solid var(--fg);padding-bottom:12px}
+.logo{font:700 20px var(--d);color:var(--fg);text-decoration:none}
+.logo b{color:var(--accent);font-family:var(--m);font-weight:600}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav{display:flex;gap:16px;font-size:14px}
+h1,h2,h3{font-family:var(--d);line-height:1.2;text-wrap:balance}
+h1{font-size:32px;margin:40px 0 10px}h2{font-size:21px;margin:34px 0 6px}
+.sub{color:var(--muted);margin:0}
+.list{list-style:none;padding:0;margin:28px 0 0;border-top:1px solid var(--line)}
+.list a{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;padding:16px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg)}
+.list a:hover strong{color:var(--accent)}
+.list i{font:400 14px/1.9 var(--m);color:var(--accent);font-style:normal}
+.list strong{font:500 19px var(--d);display:block}
+.list small{color:var(--muted);font-size:14px;line-height:1.5;display:block}
+pre{background:var(--code);padding:14px 16px;border-radius:6px;overflow-x:auto;font:13.5px/1.55 var(--m)}
+code{font-family:var(--m);font-size:.9em}
+.t{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--d)}td+td{font-family:var(--m);font-size:13px}
+li{margin:4px 0}
+.back{display:inline-block;margin-top:26px;font-size:14px}
+.pn{display:flex;justify-content:space-between;gap:16px;margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="logo" href="#home"><b>O(1)</b> DSA prep notes</a><nav><a href="#home">Posts</a><a href="#cheatsheet">Cheat sheet</a><a href="#plan">Study plan</a></nav></header>
+<main id="app"></main>
+</div>
+<script>
+const P=String.raw;
+const lc=(s,n)=>`<li><a href="https://leetcode.com/problems/${s}/">${n}</a></li>`;
+const posts=[
+{id:"big-o",t:"Big-O: how to measure your code",d:"Time and space complexity, and how to estimate them quickly.",
+why:"Big-O describes how work grows as input size n grows. Drop constants and keep the largest term: 3n² + 5n + 2 is O(n²).",
+pts:["Sequential loops add: O(n + m).","Nested loops multiply: O(n·m).","Halving the input each step gives O(log n).","Recursion space includes the call stack."],
+code:`def binary_search(a, x):           # O(log n) time, O(1) space
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == x: return mid
+        if a[mid] < x: lo = mid + 1
+        else: hi = mid - 1
+    return -1`,
+tip:"Read the constraints. n ≤ 10⁵ usually means O(n log n) or better. n ≤ 20 hints at backtracking or bitmasks.",
+q:[["binary-search","Binary Search"],["first-bad-version","First Bad Version"],["search-insert-position","Search Insert Position"]]},
+{id:"arrays",t:"Arrays and strings",d:"Two pointers, sliding window and prefix sums.",
+why:"Arrays give O(1) access by index and O(n) insertion in the middle. Most array questions reduce to a few patterns.",
+pts:["Two pointers: sorted data, pairs, palindromes.","Sliding window: best contiguous subarray or substring.","Prefix sums: many range-sum queries.","Kadane's algorithm: maximum subarray sum."],
+code:`def longest_unique(s):             # sliding window, O(n)
+    last, start, best = {}, 0, 0
+    for i, c in enumerate(s):
+        if c in last and last[c] >= start:
+            start = last[c] + 1
+        last[c] = i
+        best = max(best, i - start + 1)
+    return best`,
+tip:"Test the empty input, one element, all duplicates and negative numbers before you say you're done.",
+q:[["best-time-to-buy-and-sell-stock","Best Time to Buy and Sell Stock"],["maximum-subarray","Maximum Subarray"],["3sum","3Sum"],["trapping-rain-water","Trapping Rain Water (hard)"]]},
+{id:"hashing",t:"Hash maps and sets",d:"Trade memory for speed with O(1) average lookup.",
+why:"A hash function maps a key to a bucket, so insert, delete and lookup are O(1) on average and O(n) in the worst case when keys collide.",
+pts:["Frequency counting.","Remembering what you have already seen.","Grouping by a canonical key, such as sorted letters.","Know chaining vs open addressing for theory rounds."],
+code:`def two_sum(nums, target):         # O(n) time, O(n) space
+    seen = {}
+    for i, x in enumerate(nums):
+        if target - x in seen:
+            return [seen[target - x], i]
+        seen[x] = i`,
+tip:"If your brute force has an inner loop that only searches for something, a hash map can probably replace it.",
+q:[["two-sum","Two Sum"],["group-anagrams","Group Anagrams"],["subarray-sum-equals-k","Subarray Sum Equals K"]]},
+{id:"linked-lists",t:"Linked lists",d:"Pointer manipulation, fast and slow pointers, dummy nodes.",
+why:"Nodes are connected by pointers. Insertion at a known node is O(1), but finding the k-th node is O(k).",
+pts:["Use a dummy head to avoid special-casing the first node.","Fast and slow pointers find the middle and detect cycles.","Save next before you overwrite it."],
+code:`def reverse(head):                 # O(n) time, O(1) space
+    prev = None
+    while head:
+        head.next, prev, head = prev, head, head.next
+    return prev`,
+tip:"Draw three nodes on paper and trace your pointers. It catches most bugs.",
+q:[["reverse-linked-list","Reverse Linked List"],["linked-list-cycle","Linked List Cycle"],["merge-two-sorted-lists","Merge Two Sorted Lists"],["lru-cache","LRU Cache"]]},
+{id:"stacks-queues",t:"Stacks and queues",d:"LIFO, FIFO and the monotonic stack.",
+why:"A stack removes the newest item first (LIFO). A queue removes the oldest first (FIFO). Both do push and pop in O(1).",
+pts:["Stack: matching brackets, undo, DFS.","Queue: BFS, scheduling.","Monotonic stack: next greater or smaller element.","In Python use collections.deque for queues; list.pop(0) is O(n)."],
+code:`def next_greater(a):               # monotonic stack, O(n)
+    res, st = [-1] * len(a), []
+    for i, x in enumerate(a):
+        while st and a[st[-1]] < x:
+            res[st.pop()] = x
+        st.append(i)
+    return res`,
+tip:"Each element is pushed and popped at most once, which is why the nested while loop is still O(n). Interviewers ask this.",
+q:[["valid-parentheses","Valid Parentheses"],["min-stack","Min Stack"],["daily-temperatures","Daily Temperatures"],["largest-rectangle-in-histogram","Largest Rectangle in Histogram (hard)"]]},
+{id:"trees",t:"Binary trees and BSTs",d:"Traversals, recursion and search trees.",
+why:"Most tree problems are solved by assuming the answer for both children and combining them. A balanced BST searches in O(log n); a skewed one degrades to O(n).",
+pts:["Inorder traversal of a BST is sorted.","DFS: preorder, inorder, postorder.","BFS: level-order, using a queue.","Know why AVL and Red-Black trees exist."],
+code:`def is_bst(node, lo=float('-inf'), hi=float('inf')):
+    if not node:
+        return True
+    if not lo < node.val < hi:
+        return False
+    return (is_bst(node.left, lo, node.val) and
+            is_bst(node.right, node.val, hi))`,
+tip:"Checking only left < root < right is the classic wrong answer. Pass the allowed range down.",
+q:[["maximum-depth-of-binary-tree","Maximum Depth of Binary Tree"],["binary-tree-level-order-traversal","Level Order Traversal"],["validate-binary-search-tree","Validate BST"],["lowest-common-ancestor-of-a-binary-tree","Lowest Common Ancestor"]]},
+{id:"heaps",t:"Heaps and priority queues",d:"Top-k problems, merging and running medians.",
+why:"A min-heap keeps the smallest element at the root. Peek is O(1), push and pop are O(log n), and building from an array is O(n).",
+pts:["k largest: keep a min-heap of size k.","Merge k sorted lists.","Running median: two heaps.","Dijkstra's algorithm uses a heap."],
+code:`import heapq
+def k_largest(nums, k):            # O(n log k)
+    h = []
+    for x in nums:
+        heapq.heappush(h, x)
+        if len(h) > k:
+            heapq.heappop(h)
+    return h`,
+tip:"Python's heapq is a min-heap. For a max-heap of numbers, push the negated value.",
+q:[["kth-largest-element-in-an-array","Kth Largest Element"],["top-k-frequent-elements","Top K Frequent Elements"],["find-median-from-data-stream","Median from Data Stream (hard)"]]},
+{id:"graphs",t:"Graphs",d:"BFS, DFS, topological sort and shortest paths.",
+why:"Store sparse graphs as adjacency lists. BFS and DFS both run in O(V + E), and grids are graphs too.",
+pts:["Unweighted shortest path: BFS.","Non-negative weights: Dijkstra.","Dependencies: topological sort.","Connectivity: DFS or Union-Find."],
+code:`from collections import deque
+def bfs(graph, src):               # distances, O(V + E)
+    dist, q = {src: 0}, deque([src])
+    while q:
+        u = q.popleft()
+        for v in graph[u]:
+            if v not in dist:
+                dist[v] = dist[u] + 1
+                q.append(v)
+    return dist`,
+tip:"Mark a node visited when you add it to the queue. Marking it on removal lets it enter the queue many times.",
+q:[["number-of-islands","Number of Islands"],["course-schedule","Course Schedule"],["rotting-oranges","Rotting Oranges"],["network-delay-time","Network Delay Time"]]},
+{id:"tries",t:"Tries",d:"Prefix trees for autocomplete and word search.",
+why:"A trie stores strings character by character, so words with the same prefix share nodes. Insert and search take O(L) for a word of length L, however many words are stored.",
+pts:["Autocomplete and prefix counting.","Dictionary matching with wildcards.","Bitwise tries for maximum XOR."],
+code:`class Trie:
+    def __init__(self):
+        self.root = {}
+    def insert(self, word):
+        node = self.root
+        for c in word:
+            node = node.setdefault(c, {})
+        node['$'] = True
+    def search(self, word):
+        node = self.root
+        for c in word:
+            if c not in node: return False
+            node = node[c]
+        return '$' in node`,
+tip:"Keep the end-of-word marker. Without it you can't tell “car” from a prefix of “card”.",
+q:[["implement-trie-prefix-tree","Implement Trie"],["design-add-and-search-words-data-structure","Add and Search Words"],["word-search-ii","Word Search II (hard)"]]},
+{id:"dp",t:"Recursion to dynamic programming",d:"A repeatable way to turn brute force into DP.",
+why:"DP applies when subproblems repeat. Write the recursion first, cache it, then convert to a loop if you need less memory.",
+pts:["1. Define the state in one sentence.","2. Write the transition.","3. Set the base cases.","4. Memoize or tabulate.","5. Reduce space if only recent states are used."],
+code:`def coin_change(coins, amount):    # O(amount * len(coins))
+    dp = [0] + [float('inf')] * amount
+    for x in range(1, amount + 1):
+        for c in coins:
+            if c <= x:
+                dp[x] = min(dp[x], dp[x - c] + 1)
+    return dp[amount] if dp[amount] != float('inf') else -1`,
+tip:"If you can't say what dp[i] means in plain words, stop coding and fix that first.",
+q:[["climbing-stairs","Climbing Stairs"],["house-robber","House Robber"],["coin-change","Coin Change"],["longest-common-subsequence","Longest Common Subsequence"]]}
+];
+const table=(h,r)=>`<div class="t"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function render(){
+ const h=location.hash.slice(1),a=document.getElementById("app"),i=posts.findIndex(p=>p.id==h);
+ if(i>=0){const p=posts[i],l=posts[i-1],n=posts[i+1];
+  a.innerHTML=`<a class="back" href="#home">← All posts</a><h1 style="margin-top:12px">${p.t}</h1><p class="sub">${p.d}</p>
+  <h2>The idea</h2><p>${p.why}</p><h2>What to know</h2><ul>${p.pts.map(x=>`<li>${x}</li>`).join("")}</ul>
+  <h2>Code to remember</h2><pre><code>${esc(p.code)}</code></pre><h2>Interview tip</h2><p>${p.tip}</p>
+  <h2>Practice on LeetCode</h2><ul>${p.q.map(x=>lc(...x)).join("")}</ul>
+  <div class="pn"><span>${l?`<a href="#${l.id}">← ${l.t}</a>`:""}</span><span>${n?`<a href="#${n.id}">${n.t} →</a>`:`<a href="#plan">Study plan →</a>`}</span></div>`;
+ }else if(h=="cheatsheet"){a.innerHTML=`<h1>Complexity cheat sheet</h1><p class="sub">Typical time complexity. Worst case is noted where it differs.</p><h2>Data structures</h2>`+
+  table(["Structure","Access","Search","Insert","Delete"],[["Array","O(1)","O(n)","O(n)","O(n)"],["Linked list","O(n)","O(n)","O(1) at known node","O(1) at known node (doubly)"],["Stack / Queue","O(n)","O(n)","O(1)","O(1)"],["Hash map","n/a","O(1), worst O(n)","O(1), worst O(n)","O(1), worst O(n)"],["BST","O(log n), worst O(n)","O(log n), worst O(n)","O(log n), worst O(n)","O(log n), worst O(n)"],["Balanced BST","O(log n)","O(log n)","O(log n)","O(log n)"],["Binary heap","O(1) top","O(n)","O(log n)","O(log n) top"],["Trie","n/a","O(L)","O(L)","O(L)"]])+
+  `<h2>Sorting</h2>`+table(["Algorithm","Average","Worst","Space","Stable"],[["Bubble","O(n²)","O(n²)","O(1)","Yes"],["Insertion","O(n²)","O(n²)","O(1)","Yes"],["Selection","O(n²)","O(n²)","O(1)","No"],["Merge","O(n log n)","O(n log n)","O(n)","Yes"],["Quick","O(n log n)","O(n²)","O(log n), worst O(n)","No"],["Heap","O(n log n)","O(n log n)","O(1)","No"]]);
+ }else if(h=="plan"){a.innerHTML=`<h1>8-week study plan</h1><p class="sub">About 1.5 hours a day: 30 minutes reading, one hour solving.</p><h2>Week by week</h2>`+
+  table(["Week","Topics","Problems"],[["1","Big-O, arrays, strings","20"],["2","Hashing, two pointers, sliding window","20"],["3","Linked lists, stacks, queues","20"],["4","Trees and BSTs","20"],["5","Heaps and tries","15"],["6","Graphs","20"],["7","Dynamic programming","20"],["8","Mixed revision and mock interviews","15 + 3 mocks"]])+
+  `<h2>How to solve each problem</h2><ol><li>Restate the problem and ask about edge cases.</li><li>Say the brute force and its complexity.</li><li>Find the repeated work and pick a pattern.</li><li>Code it, then dry-run one example.</li><li>If you were stuck for over 30 minutes, read the solution and solve it again 3 days later.</li></ol>`;
+ }else{a.innerHTML=`<h1>Data structures, explained for interviews</h1><p class="sub">Ten short posts in the order to study them. Each has the core idea, code to remember and problems to practice.</p><ul class="list">${posts.map((p,k)=>`<li style="margin:0"><a href="#${p.id}"><i>${String(k+1).padStart(2,"0")}</i><span><strong>${p.t}</strong><small>${p.d}</small></span></a></li>`).join("")}</ul>`;}
+ window.scrollTo(0,0);
+}
+addEventListener("hashchange",render);render();
+</script>
+</body>
+</html>
